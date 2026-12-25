@@ -54,7 +54,7 @@ A guard stopped the test at the first USB message.
 | thresholds 0, USB writes and reads urgent (value 3) | - | - | warning within 2 s: test stopped |
 | thresholds 0, HP0/HP1/HP3 out of the video class, writes urgent; no camera | 41.4 FPS | 0 (longest 2 ms) | no message |
 | **the same, camera at 15 FPS, 3 DPU runs** | 41.2 FPS | 0 (longest 9 ms) | **no message** |
-| **the same, camera at 30 FPS, 12 DPU runs (4.8 minutes)** | 41.0 to 41.2 FPS | 0 (longest 9 ms) | **no message**, camera at a steady 30.0 FPS |
+| **the same, camera at 30 FPS, 12 DPU runs** | 41.0 to 41.2 FPS | 0 (longest 9 ms) | **no message**, camera at a steady 30.0 FPS |
 | the same without the urgent setting | - | - | no message, but pictures lost: down to 17 FPS |
 
-`board/tools/qos.sh` applies the setting of the 4.8-minute run at every start.
+`board/tools/qos.sh` applies the setting of the 12-run test at every start.
