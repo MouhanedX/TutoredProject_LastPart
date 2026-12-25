@@ -332,7 +332,7 @@ flowchart LR
 
 ![Signs given the right name for each defect, with the classifier trained without and with the defects](docs/figures/classifier_defects.png)
 
-*The largest gain is on tilted signs. Clean signs lose half a point, because the stricter classifier
+*FP32 on the PC, 12,630 test signs. The largest gain is on tilted signs. Clean signs lose half a point, because the stricter classifier
 answers "Unknown" a little more often.*
 
 ### How a name is decided
