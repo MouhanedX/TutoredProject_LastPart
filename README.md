@@ -744,7 +744,7 @@ settings back when they end: restart the service after a test.
 
 ## 13. Limits
 
-* **German signs only**, in daylight. Other countries, night, rain and snow were not measured. A few signs outside the 43 classes can still get a wrong name.
+* **Night, rain and snow** were not measured. A few signs outside the 43 classes can still get a wrong name.
 * **One camera model** was tested, the Logitech C920e. Its exposure steps are specific to it.
 * **30 FPS is the camera's maximum**, and it usually delivers about 29. This also happens when the camera is alone on the board; the cause is not known.
 * **1080p is shown at 960×540** on the page. The analysis uses the full picture.
