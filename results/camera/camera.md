@@ -71,4 +71,4 @@ Nothing was changed: the 6 did not repeat. Log: `../stability/cpu_core_test.txt`
 ## Known and not explained
 
 The camera usually delivers about 29.1 pictures per second instead of 30, also when it is alone on the board. The cause is
-not known. No run of 10 minutes or more was made with the camera.
+not known.
