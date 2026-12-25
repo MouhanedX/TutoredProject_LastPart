@@ -31,7 +31,7 @@ decoding straight into the result buffer.
 Through a Python (Tornado) WebSocket relay on the board: 18-19 pictures/s (the relay used 45 % of one core).
 Direct WebSocket to the engine: 29.6-31.7 pictures/s.
 
-## Whole page, headless browser with the video as a fake 1080p camera, 5 minutes
+## Whole page, headless browser with the video as a fake 1080p camera
 
 Camera 30 FPS, analysed 23-31 pictures/s, JPEG encode on the PC 24-32 ms, capture -> result 285-383 ms,
 display delay 368-586 ms, 0 damaged pictures, no error. (A headless browser encodes in software; a normal window
