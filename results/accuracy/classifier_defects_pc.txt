@@ -1,0 +1,24 @@
+
+First classifier (trained without the defects)
+  official test accuracy 0.9956, kept 0.9811, threshold 0.450
+  background rejected 1.0000
+  clean                    right name  97.9 %   Unknown   2.0 %   wrong name   0.1 %
+  tilt up to 20            right name  95.6 %   Unknown   4.2 %   wrong name   0.1 %
+  tilt up to 35            right name  79.5 %   Unknown  20.1 %   wrong name   0.4 %
+  burnt-out light          right name  92.6 %   Unknown   6.3 %   wrong name   1.1 %
+  stripes + glare          right name  96.4 %   Unknown   3.4 %   wrong name   0.2 %
+  motion blur              right name  96.9 %   Unknown   3.0 %   wrong name   0.2 %
+  all together             right name  78.2 %   Unknown  20.8 %   wrong name   1.1 %
+  small sign in a big box  wrongly named 0.5 %
+
+Final classifier, trained with the defects (models/classifier/classifier.pt)
+  official test accuracy 0.9978, kept 0.9753, threshold 0.597
+  background rejected 0.9997
+  clean                    right name  97.4 %   Unknown   2.5 %   wrong name   0.0 %
+  tilt up to 20            right name  96.5 %   Unknown   3.5 %   wrong name   0.0 %
+  tilt up to 35            right name  95.8 %   Unknown   4.1 %   wrong name   0.1 %
+  burnt-out light          right name  93.9 %   Unknown   5.6 %   wrong name   0.5 %
+  stripes + glare          right name  96.2 %   Unknown   3.6 %   wrong name   0.1 %
+  motion blur              right name  96.5 %   Unknown   3.5 %   wrong name   0.1 %
+  all together             right name  91.4 %   Unknown   8.1 %   wrong name   0.5 %
+  small sign in a big box  wrongly named 0.0 %

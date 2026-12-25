@@ -1,0 +1,8 @@
+{
+    "lib": "libvart-dpu-runner.so",
+    "filename": "detector.xmodel",
+    "kernel": [
+        "subgraph_RawDetector__RawDetector_C3_model__ModuleList_13__Conv_cv1__Conv2d_conv__input_201"
+    ],
+    "target": "DPUCZDX8G_ISA1_B1600"
+}

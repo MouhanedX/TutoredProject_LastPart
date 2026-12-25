@@ -1,0 +1,33 @@
+// Device-tree overlay that lets XRT (zocl) use the DPU's interrupt instead of polling.
+// In the PYNQ-DPU 2.5.1 Ultra96-V2 overlay the DPU interrupt goes to input 1 of an AXI interrupt controller
+// (axi_intc_0 at 0x80000000, 32 inputs, all rising-edge), whose output drives pl_ps_irq0 (GIC SPI 89). The board's
+// device tree does not describe that controller, and its zocl node has no interrupts ("IRQ index 0 not found" at boot),
+// so XRT polls the DPU. Apply only while the PL holds the DPU bitstream: the controller's registers are in the PL.
+// Build: dtc -@ -I dts -O dtb -o dpu_irq.dtbo dpu_irq.dts      Use: board/overlay/dpu_irq.sh
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target = <&amba>;
+		__overlay__ {
+			dpu_intc: interrupt-controller@80000000 {
+				compatible = "xlnx,axi-intc-4.1", "xlnx,xps-intc-1.00.a";
+				reg = <0x0 0x80000000 0x0 0x10000>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupt-parent = <&gic>;
+				interrupts = <0 89 4>;
+				xlnx,kind-of-intr = <0xffffffff>;
+				xlnx,num-intr-inputs = <0x20>;
+			};
+		};
+	};
+	fragment@1 {
+		target-path = "/axi/zyxclmm_drm";
+		__overlay__ {
+			interrupt-parent = <&dpu_intc>;
+			interrupts = <0 1>, <1 1>, <2 1>, <3 1>, <4 1>, <5 1>, <6 1>, <7 1>, <8 1>, <9 1>, <10 1>, <11 1>, <12 1>, <13 1>, <14 1>, <15 1>, <16 1>, <17 1>, <18 1>, <19 1>, <20 1>, <21 1>, <22 1>, <23 1>, <24 1>, <25 1>, <26 1>, <27 1>, <28 1>, <29 1>, <30 1>, <31 1>;
+		};
+	};
+};

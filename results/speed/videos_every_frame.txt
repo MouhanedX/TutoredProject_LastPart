@@ -1,0 +1,15 @@
+# tsr video, whole clip, every frame, with the freeze probe; irq1 = DPU interrupt (now), irq0 = XRT polling (before).
+# columns: clip, setup, FPS, decode mean ms, preprocess mean ms, detector on the DPU mean ms | board stops
+b720p30 irq1 36.1602 2.4 11.0 26.9 | stops >20 ms: 12, >100 ms: 10, >250 ms: 1, longest 256 ms
+b720p30 irq0 36.0563 6.1 9.4 27.0 | stops >20 ms: 12, >100 ms: 7, >250 ms: 0, longest 217 ms
+b720p30 irq1 33.9043 3.7 11.8 28.8 | stops >20 ms: 23, >100 ms: 15, >250 ms: 2, longest 256 ms
+b720p30 irq0 35.3802 4.3 7.6 27.3 | stops >20 ms: 6, >100 ms: 2, >250 ms: 1, longest 255 ms
+b720p60 irq1 34.9372 3.2 11.1 28.5 | stops >20 ms: 32, >100 ms: 26, >250 ms: 4, longest 254 ms
+b720p60 irq0 35.0722 3.9 7.7 28.2 | stops >20 ms: 12, >100 ms: 7, >250 ms: 1, longest 251 ms
+b720p60 irq1 36.5096 4.3 11.4 27.3 | stops >20 ms: 25, >100 ms: 15, >250 ms: 1, longest 255 ms
+b720p60 irq0 34.7169 2.2 5.0 28.6 | stops >20 ms: 4, >100 ms: 4, >250 ms: 1, longest 328 ms
+b1080p30 irq1 21.988 45.4 17.6 28.7 | stops >20 ms: 16, >100 ms: 14, >250 ms: 6, longest 256 ms
+b1080p30 irq0 22.318 44.7 15.8 28.0 | stops >20 ms: 10, >100 ms: 9, >250 ms: 1, longest 256 ms
+b1080p30 irq1 22.328 44.7 17.2 27.8 | stops >20 ms: 15, >100 ms: 11, >250 ms: 3, longest 256 ms
+b1080p30 irq0 20.7587 47.2 18.0 30.9 | stops >20 ms: 24, >100 ms: 21, >250 ms: 4, longest 255 ms
+# results (JSON lines) of all runs identical to the first: yes

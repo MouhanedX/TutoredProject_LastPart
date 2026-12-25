@@ -1,0 +1,13 @@
+{
+ "arch": "c3relu_a",
+ "epochs": 250,
+ "imgsz": 640,
+ "transferred": 391,
+ "val": {
+  "metrics/precision(B)": 0.9497079339490839,
+  "metrics/recall(B)": 0.8715760215293831,
+  "metrics/mAP50(B)": 0.9353885717117527,
+  "metrics/mAP50-95(B)": 0.7604967753512966,
+  "fitness": 0.7779859549873422
+ }
+}

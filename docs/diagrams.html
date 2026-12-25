@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Diagrams of the README</title>
+<!-- Source of docs/figures/{workflow,progress,memory}.png. Each figure is one .fig element, drawn with the helpers below.
+     To draw them again: open this file in a browser and save each figure as a picture (they are 1400 pixels wide). -->
+<style>
+body{margin:0;background:#fff;font-family:"Segoe UI",Arial,sans-serif;color:#191919}
+.fig{position:relative;width:1400px;background:#fff;margin-bottom:40px;overflow:hidden}
+.zone{position:absolute;border-radius:16px;border:1.5px solid;box-sizing:border-box}
+.zone>b{position:absolute;left:18px;top:12px;font-size:17px}.zone>i{position:absolute;left:18px;top:36px;font-style:normal;font-size:13.5px;color:#555}
+.box{position:absolute;box-sizing:border-box;border-radius:10px;background:#fff;border:2px solid;padding:9px 10px;font-size:13px;line-height:1.32;color:#444}
+.box b{display:block;font-size:15px;color:#191919;margin-bottom:3px;line-height:1.2}
+.n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lab{position:absolute;font-size:13px;color:#333;background:#fff;padding:0 2px;text-align:center;line-height:1.25;border-radius:4px}
+.cam{--c:#009f80;--b:#e9faf6}.cpu{--c:#257de0;--b:#eff6fe}.dpu{--c:#e05c18;--b:#fef2ec}.pc{--c:#6a4ce2;--b:#f3f0fd}.mem{--c:#6b7683;--b:#f2f4f6}.bad{--c:#d63031;--b:#fdeeee}
+.zone,.box{border-color:var(--c)}.zone{background:var(--b)}.zone>b{color:var(--c)}.n{background:var(--c)}
+.card{position:absolute;top:92px;width:252px;height:318px;box-sizing:border-box;border-radius:14px;border:1.5px solid #dfe3e8;padding:18px 18px;background:#fff;font-size:14.5px;line-height:1.42;color:#444}
+.card h3{margin:0 0 10px;font-size:18px;line-height:1.25;color:#191919;height:46px}.card .k{font-size:27px;font-weight:700;color:#191919;line-height:1.15}.card .k small{font-size:14px;font-weight:400;color:#555;display:block;margin-top:2px}
+.card hr{border:0;border-top:1px solid #e6e9ed;margin:12px 0}.card em{font-style:normal;font-weight:650;color:#257de0}
+.dot{position:absolute;top:38px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;background:#8d97a3}.dot.on{background:#257de0}
+h2{position:absolute;margin:0;font-size:18px}
+</style></head><body>
+<div class="fig" id="workflow" style="height:640px"></div>
+<div class="fig" id="progress" style="height:420px"></div>
+<div class="fig" id="memory" style="height:400px"></div>
+<script>
+const html=(p,h)=>p.insertAdjacentHTML("beforeend",h);
+const zone=(p,k,x,y,w,h,t,s="")=>html(p,`<div class="zone ${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${t}</b><i>${s}</i></div>`);
+const box=(p,k,x,y,w,h,n,t,s)=>html(p,`<div class="box ${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${n?`<span class="n">${n}</span>`:""}${t}</b>${s}</div>`);
+const lab=(p,x,y,w,t,bg="#fff")=>html(p,`<div class="lab" style="left:${x}px;top:${y}px;width:${w}px;background:${bg}">${t}</div>`);
+const arrows=(p,list)=>html(p,`<svg><defs>${["333333","d63031","009f80","aab2bb"].map(c=>`<marker id="${p.id+c}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#${c}"/></marker>`).join("")}</defs>${list.map(([d,c="333333",w=2,dash=""])=>`<path d="${d}" fill="none" stroke="#${c}" stroke-width="${w}" stroke-dasharray="${dash}" marker-end="url(#${p.id+c})"/>`).join("")}</svg>`);
+
+{const p=document.getElementById("workflow");
+ zone(p,"cam",10,20,190,520,"Camera","Logitech C920e");
+ zone(p,"cpu",240,20,880,270,"Board: CPU","4 × ARM Cortex-A53, one C++ program, one thread per job");
+ zone(p,"dpu",240,350,880,190,"Board: FPGA","DPU B1600, INT8 networks, one job at a time");
+ zone(p,"pc",1180,20,210,520,"PC: web browser","only shows the page");
+ zone(p,"mem",240,572,880,54,"2 GB LPDDR4 memory, shared by the CPU, the DPU and the USB controller");
+ box(p,"cam",26,120,158,130,1,"Capture","films at 30 FPS and compresses each picture to JPEG itself");
+ box(p,"cpu",256,120,128,130,2,"Receive","newest picture only, nothing piles up");
+ box(p,"cpu",400,120,128,130,3,"Decode","JPEG to raw YUV, 2 threads<br>19 to 22 ms");
+ box(p,"cpu",544,120,128,130,4,"Prepare","640×384, INT8, into the DPU's buffer, 4 ms");
+ box(p,"cpu",688,120,140,130,6,"Boxes, crops","overlaps removed, 48×48 crops from the full picture");
+ box(p,"cpu",844,120,140,130,8,"Decide","Unknown sign or name, then smoothing over 0.15 s");
+ box(p,"cpu",1000,120,104,130,9,"Send","picture and results in one message");
+ box(p,"dpu",524,424,170,100,5,"Detector","finds the signs, one class, 22 ms");
+ box(p,"dpu",760,424,170,100,7,"Classifier","names each sign, 43 classes, 1 ms per sign");
+ box(p,"pc",1196,120,178,130,10,"Display","even pace, each picture with its own boxes, list of signs seen");
+ box(p,"pc",1196,400,178,124,11,"Light control","measures the brightness, chooses exposure and gain");
+ arrows(p,[["M184 185H254"],["M384 185H398"],["M528 185H542"],["M608 250V422"],["M694 474H724V252"],["M790 250V422"],["M898 422V252"],["M984 185H998"],["M1104 185H1194"],["M1285 250V398"],["M1196 462H1150V555H105V252","6b7683",2,"6 5"].map((v,i)=>i===1?"333333":v)]);
+ lab(p,184,150,70,"USB","transparent");lab(p,1112,126,76,"USB data<br>cable","transparent");lab(p,300,546,330,"exposure and gain, set by the board on its camera")}
+
+{const p=document.getElementById("progress");
+ html(p,`<svg><path d="M40 53H1360" stroke="#d5dae0" stroke-width="4"/></svg>`);
+ [["Starting point: a Python system",`16.2<small>pictures/s on the board</small>`,"One 640×640 detector call after the other. Full system F1: 89.4 %.","Limit: one job at a time, and 40 % of the detector’s input is grey border."],
+  ["New networks, C++ engine",`37.9<small>pictures/s, prepared by the PC</small>`,"One-class detector at 640×384, separate classifier, “Unknown sign”. F1: 94.2 %.","Limit: the PC still decodes and prepares every picture."],
+  ["Everything on the board",`34 to 36<small>pictures/s, 720p video files</small>`,"Decoding, networks, smoothing and web page on the board. Flicker: −92 %.","Limit: files only. A live camera on the board made it hang."],
+  ["Live camera, through the PC",`27 to 30<small>pictures/s, 1080p camera</small>`,"Networks trained again for close, tilted and badly lit signs. F1: 96.6 %.","Limit: the PC still does part of the work, and the hang is not explained."],
+  ["Live camera on the board",`29 to 30<small>pictures/s, up to 1080p</small>`,"Memory controller corrected: no stop over 20 ms, no USB error. F1: 96.6 %.","The PC only shows the page."]
+ ].forEach(([t,k,a,b],i)=>{const x=10+i*282;html(p,`<div class="dot ${i===4?"on":""}" style="left:${x+111}px">${i+1}</div><div class="card" style="left:${x}px${i===4?";border-color:#257de0;background:#f7fbff":""}"><h3>${t}</h3><div class="k">${k}</div><hr>${a}<hr>${b.replace(/^Limit:/,"<em>Limit:</em>")}</div>`)});
+ }
+
+{const p=document.getElementById("memory");
+ [[0,"At power-on","bad"],[710,"With the settings applied at each start","cam"]].forEach(([x,t],i)=>{
+  html(p,`<h2 style="left:${x+10}px;top:8px">${t}</h2>`);
+  box(p,"dpu",x+10,60,190,74,"","DPU",i?"same class as the others":"port HP0 in the “video” class");
+  box(p,"cam",x+10,164,190,74,"","USB controller",i?"writes marked urgent":"camera data, every 125 µs");
+  box(p,"cpu",x+10,268,190,74,"","CPU","the program and Linux");
+  zone(p,"mem",x+330,60,150,282,"","");
+  html(p,`<div style="position:absolute;left:${x+342}px;top:150px;width:126px;text-align:center;font-size:15px;line-height:1.35"><b>Memory controller</b><br><span style="color:#555;font-size:13px">${i?"throttling thresholds 0":"throttling thresholds 16"}</span></div>`);
+  box(p,"mem",x+550,150,120,100,"","LPDDR4","2 GB, shared")});
+ arrows(p,[["M200 97H327","333333",5],["M200 201H327","d63031",2.5,"7 6"],["M200 305H327","d63031",2.5,"7 6"],["M480 200H547","333333",3],
+  ["M910 97H1037","333333",3],["M910 201H1037","009f80",5],["M910 305H1037","333333",3],["M1190 200H1257","333333",3]]);
+ lab(p,202,70,118,"always first","transparent");lab(p,202,158,118,"held back<br>up to 250 ms","transparent");lab(p,202,312,118,"held back","transparent");
+ lab(p,914,162,118,"first","transparent");
+ lab(p,0,360,670,"The camera's data arrives too late: USB errors, then the board hangs.");lab(p,710,360,680,"Camera at 30 FPS and DPU at full load: no USB error, no stop over 20 ms.")}
+</script></body></html>

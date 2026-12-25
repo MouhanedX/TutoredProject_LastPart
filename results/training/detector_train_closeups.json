@@ -1,0 +1,17 @@
+{
+ "step": "fine-tuning of the first detector with close-ups",
+ "script": "training/detector/finetune_closeups.py",
+ "epochs": 40,
+ "imgsz": 640,
+ "batch": 16,
+ "optimizer": "AdamW, lr 6e-4 to 6e-6 (cosine)",
+ "train": "GTSDB train twice + close-ups (make_closeups.py)",
+ "val": "210 images, 389 signs: GTSDB validation + validation close-ups",
+ "best_model_val": {
+  "precision": 0.925,
+  "recall": 0.91,
+  "mAP50": 0.948,
+  "mAP50-95": 0.76
+ },
+ "source": "read back from the training log"
+}

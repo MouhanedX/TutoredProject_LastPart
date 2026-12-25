@@ -1,0 +1,70 @@
+[
+ {
+  "video": "b720p30.mp4",
+  "start_s": 0.0,
+  "frames_analysed": 898,
+  "frames_skipped": 2,
+  "board_fps": 30.7,
+  "thumbnails": 69,
+  "playback_started_after_s": 1.44,
+  "pauses": 0,
+  "paused_at_s": [],
+  "wall_s": 31.5,
+  "end": {
+   "end": true,
+   "error": "",
+   "stopped": false
+  }
+ },
+ {
+  "video": "b720p60.mp4",
+  "start_s": 0.0,
+  "frames_analysed": 1092,
+  "frames_skipped": 708,
+  "board_fps": 38.7,
+  "thumbnails": 21,
+  "playback_started_after_s": 3.08,
+  "pauses": 0,
+  "paused_at_s": [],
+  "wall_s": 33.1,
+  "end": {
+   "end": true,
+   "error": "",
+   "stopped": false
+  }
+ },
+ {
+  "video": "b1080p30.mp4",
+  "start_s": 0.0,
+  "frames_analysed": 569,
+  "frames_skipped": 330,
+  "board_fps": 19.9,
+  "thumbnails": 57,
+  "playback_started_after_s": 2.99,
+  "pauses": 0,
+  "paused_at_s": [],
+  "wall_s": 33.0,
+  "end": {
+   "end": true,
+   "error": "",
+   "stopped": false
+  }
+ },
+ {
+  "video": "b1080p30.mp4",
+  "start_s": 15.0,
+  "frames_analysed": 308,
+  "frames_skipped": 142,
+  "board_fps": 19.2,
+  "thumbnails": 45,
+  "playback_started_after_s": 6.33,
+  "pauses": 0,
+  "paused_at_s": [],
+  "wall_s": 21.3,
+  "end": {
+   "end": true,
+   "error": "",
+   "stopped": false
+  }
+ }
+]

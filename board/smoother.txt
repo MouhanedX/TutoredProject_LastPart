@@ -1,0 +1,27 @@
+# Smoothing settings for the board, written from pc/tracker.json and pc/smoother.json (keep them in step).
+tracker.iou 0.25
+tracker.centre 0.8
+tracker.min_hits 3
+tracker.fast_hits 2
+tracker.min_ratio 0.6
+tracker.window_s 0.5
+tracker.hold_s 0.3
+tracker.drop_s 0.5
+tracker.half_life_s 1.0
+tracker.min_votes 1.2
+tracker.min_share 0.6
+tracker.unknown_s 0.4
+tracker.unknown_hits 6
+tracker.smooth 0.6
+smoother.lookahead_s 0.8
+smoother.memory_s 1.5
+smoother.min_hits 3
+smoother.unknown_hits 6
+smoother.unknown_s 0.5
+smoother.min_density 0.3
+smoother.unknown_density 0.75
+smoother.min_votes 1.2
+smoother.min_share 0.6
+smoother.switch 1.5
+smoother.half_life_s 0.8
+smoother.box_s 0.12

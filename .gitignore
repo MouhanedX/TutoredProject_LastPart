@@ -1,0 +1,5 @@
+.venv/
+DataSets/
+work/
+__pycache__/
+*.pyc

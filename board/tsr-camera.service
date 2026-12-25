@@ -1,0 +1,18 @@
+# Starts the traffic sign recognition app at power-on (USB data cable only: http://192.168.3.1:8100).
+# The camera is plugged into the BOARD: the board reads it and does the whole analysis on its DPU.
+# Installed as /etc/systemd/system/tsr-camera.service:   systemctl stop|start|disable tsr-camera
+[Unit]
+Description=Traffic sign recognition, camera on the board (engine + web app on the USB cable)
+After=usbgadget.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/root/tsr_test/web.sh
+ExecStop=/root/tsr_test/web.sh stop
+KillMode=none
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,286 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Traffic sign recognition · live camera</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%2317181c'/%3E%3Cg transform='translate(24 24) scale(.8) translate(-24 -24)'%3E%3Cpath d='M4 14V8a4 4 0 0 1 4-4h6M34 4h6a4 4 0 0 1 4 4v6M44 34v6a4 4 0 0 1-4 4h-6M14 44H8a4 4 0 0 1-4-4v-6' fill='none' stroke='%23f4f4f5' stroke-width='3.4' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='24' r='12.6' fill='%23fff' stroke='%23e5262b' stroke-width='4.4'/%3E%3Cpath d='M22.3 15.5h3.4l4.8 17.1a11 11 0 0 1-13 0Z' fill='%2317181c'/%3E%3Cpath d='M24 17.5v2.6M24 22.8v3.4M24 29v4' stroke='%23fff' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* Black page, neutral controls: colour is kept for the signs (green: known, orange: unknown) and the states */
+:root{color-scheme:dark;--bg:#000;--panel:#0d0d0f;--sunk:#19191c;--hover:#232327;--ink:#f4f4f5;--mute:#9b9ba3;--line:#242428;--focus:#5aa2ff;
+ --ok:#30d158;--unk:#ff9f0a;--err:#ff5f57;--head:60px;--bar:60px;--pad:20px;--side:320px;--r:14px}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#3a3a40 transparent}
+html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--sunk);border:0;border-radius:10px;padding:0 16px;height:36px;cursor:pointer;transition:background .15s}
+button:hover{background:var(--hover)}button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.primary{background:var(--ink);color:#000}.primary:hover{background:#fff}
+.icon{display:grid;place-items:center;padding:0;width:38px;height:38px;flex:none}.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spacer{flex:1}
+header{display:flex;align-items:center;gap:18px;height:var(--head);flex:none;padding:0 var(--pad);border-bottom:1px solid var(--line)}
+.logo{width:36px;height:36px;flex:none}.logo svg{width:100%;height:100%;display:block}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand div{min-width:0}
+h1{font-size:16px;line-height:1.25;margin:0;font-weight:650}.sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.status.on i{background:var(--ok)}.status.off i{background:var(--err)}.status.off{color:var(--err)}
+/* the video takes the largest 16:9 area that fits; the side column takes the rest */
+main{flex:1;min-height:0;display:flex;justify-content:center;gap:var(--pad);padding:var(--pad)}
+#player,.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+#player{overflow:hidden;display:flex;flex-direction:column;flex:none;align-self:flex-start;
+ width:min(100vw - 3*var(--pad) - var(--side),(100vh - var(--head) - var(--bar) - 2*var(--pad) - 2px)*16/9 + 2px)}
+#stage{position:relative;background:#000;overflow:hidden;aspect-ratio:16/9;width:100%}
+#view{position:absolute;inset:0;width:100%;height:100%}
+#live{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:7px;background:#000000b3;border-radius:7px;padding:4px 10px;font-size:12.5px;font-weight:650}
+#live i{width:8px;height:8px;border-radius:50%;background:#ff453a;animation:blink 1.8s ease-in-out infinite}@keyframes blink{50%{opacity:.3}}
+#welcome{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:24px;background:#000000b8}
+#welcome b{font-size:20px;font-weight:600}#welcome span{color:#b9b9c0;max-width:46ch}#welcome button{margin-top:10px}
+#spin{width:34px;height:34px;margin-bottom:8px;border-radius:50%;border:3px solid #ffffff2e;border-top-color:#fff;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.go{animation:flash .35s ease-out}@keyframes flash{from{opacity:.65}}
+/* camera mode: one click per choice */
+#controls{display:flex;align-items:center;gap:10px 24px;min-height:var(--bar);padding:10px 12px 10px 16px;border-top:1px solid var(--line)}
+fieldset{display:flex;align-items:center;gap:10px;border:0;margin:0;padding:0;min-width:0}
+fieldset>span{font-size:13.5px;color:var(--mute);white-space:nowrap}
+.seg{display:flex;background:var(--sunk);border-radius:10px;padding:3px}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg label span{display:grid;place-items:center;height:32px;min-width:38px;padding:0 10px;border-radius:7px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:#b4b4bc;transition:background .15s,color .15s}
+.seg label:hover span{color:#fff;background:var(--hover)}
+.seg input:checked+span{background:var(--ink);color:#000}.seg input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.tools{display:flex;gap:8px;margin-left:auto}
+#player:fullscreen{width:100vw;border:0;border-radius:0;align-self:auto}#player:fullscreen #stage{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+#player:fullscreen #controls{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);border:1px solid var(--line);border-radius:var(--r);background:#0d0d0fe6;transition:opacity .25s}
+#player:fullscreen.idle{cursor:none}#player:fullscreen.idle #controls:not(:has(:focus-visible)){opacity:0}
+/* side column */
+aside{flex:1;min-width:var(--side);max-width:480px;display:flex;flex-direction:column;gap:var(--pad);min-height:0}
+#speed{display:grid;grid-template-columns:repeat(2,1fr);flex:none;margin:0;padding:14px 0}
+#speed div{display:flex;flex-direction:column-reverse;padding:0 16px}#speed div+div{border-left:1px solid var(--line)}
+#speed dd{margin:0;font-size:24px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}#speed dd small{font-size:13px;font-weight:400;color:var(--mute);margin-left:4px}#speed dt{font-size:13px;color:var(--mute)}
+#signs{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#signs header{height:52px;border:0;gap:8px;padding:0 10px 0 16px}h2{font-size:15px;font-weight:650;margin:0}
+#count{color:var(--mute);font-variant-numeric:tabular-nums}#clear{height:30px;padding:0 10px;font-size:13px;font-weight:500;background:none;color:var(--mute)}#clear:hover{background:var(--sunk);color:var(--ink)}
+#log{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:0 8px 8px}
+.sign{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;transition:background .3s;animation:in .25s ease-out}
+.sign+.sign{margin-top:4px}@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.sign.now{background:color-mix(in srgb,var(--c) 13%,transparent)}
+.thumb{width:48px;height:48px;border-radius:8px;flex:none;background:var(--sunk) center/cover}
+.t{flex:1;min-width:0}.t b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.t small{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.sign.now small{color:var(--c)}
+
+#empty{flex:1;display:grid;place-content:center;justify-items:center;gap:4px;padding:16px 24px 48px;text-align:center;color:var(--mute)}
+#empty svg{width:52px;height:52px;margin-bottom:8px;fill:none;stroke:#4a4a52;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#empty b{color:var(--ink);font-weight:600}
+@media(max-width:1180px){#controls{flex-wrap:wrap}}
+@media(max-width:940px){body{overflow:auto;height:auto;min-height:100%}main{flex-direction:column}#player{width:100%}aside{max-width:none;min-width:0;flex:none}#signs{min-height:260px;max-height:440px}}
+@media(max-width:860px){#controls{column-gap:14px}.seg label span{padding:0 8px;min-width:34px}}
+@media(max-width:560px){:root{--pad:12px}.seg label span{min-width:32px;padding:0 7px}.status span{display:none}#controls{padding:12px}fieldset{flex-direction:column;align-items:flex-start;gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#spin{animation:spin 2s linear infinite!important}}
+</style></head><body>
+<header><div class="brand"><span class="logo"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M4 14V8a4 4 0 0 1 4-4h6M34 4h6a4 4 0 0 1 4 4v6M44 34v6a4 4 0 0 1-4 4h-6M14 44H8a4 4 0 0 1-4-4v-6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="24" r="12.6" fill="#fff" stroke="#e5262b" stroke-width="4.4"/><path d="M22.3 15.5h3.4l4.8 17.1a11 11 0 0 1-13 0Z" fill="#17181c"/><path d="M24 17.5v2.6M24 22.8v3.4M24 29v4" stroke="#fff" stroke-width="1.6"/></svg></span>
+<div><h1>Traffic sign recognition</h1><div class="sub">Ultra96-V2<span id="camName"></span></div></div></div>
+<span class="spacer"></span>
+<span id="status" class="status" role="status"><i></i><span>Connecting…</span></span>
+<button id="go" class="primary">Start</button></header>
+<main>
+<section id="player" aria-label="Live camera">
+<div id="stage"><canvas id="view" aria-label="Live camera with the signs found by the board"></canvas>
+<div id="live" hidden><i></i>Live</div>
+<div id="welcome" role="status"><div id="spin"></div><b id="wTitle">Starting the camera…</b><span id="wText">The camera is plugged into the board.</span><button id="retry" class="primary" hidden>Try again</button></div>
+<div id="flash"></div></div>
+<div id="controls">
+<fieldset aria-label="Resolution"><span>Resolution</span><div class="seg" id="size"></div></fieldset>
+<fieldset aria-label="Frame rate, pictures per second"><span>Frame rate</span><div class="seg" id="fps"></div></fieldset>
+<div class="tools"><button id="shot" class="icon" title="Save the picture with its boxes (S)" aria-label="Save the picture"><svg viewBox="0 0 24 24"><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V18.500H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
+<button id="fs" class="icon" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></svg></button></div></div></section>
+<aside>
+<dl id="speed" class="card"><div><dt>Camera</dt><dd id="mCam">–</dd></div><div><dt>Analysed</dt><dd id="mRate">–</dd></div></dl>
+<section id="signs" class="card"><header><h2>Signs seen</h2><span id="count"></span><span class="spacer"></span><button id="clear" hidden>Clear</button></header>
+<div id="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="11"/><path d="M24 28v15M18 43h12M19 17h10"/></svg><b>No sign yet</b><span>Show a traffic sign to the camera.</span></div>
+<ol id="log" hidden></ol></section>
+</aside></main>
+<script>
+// The camera is plugged into the BOARD. The board's engine ("tsr camera", WebSocket on port 8101) reads it, analyses the
+// pictures on the DPU and sends each analysed picture with its final boxes. This page shows them at an even pace, a
+// short fixed delay behind, and sets the camera's exposure for the place it is in.
+const $=i=>document.getElementById(i),cv=$("view"),cx=cv.getContext("2d",{alpha:false});
+let NAMES=[];fetch("/classes.json").then(r=>r.json()).then(j=>NAMES=j).catch(()=>{});
+const name=c=>c<0?"Unknown sign":(NAMES[c]||"Sign "+c),colour=c=>c<0?"var(--unk)":"var(--ok)",boxColour=c=>c<0?"#ff9f0a":"#30d158";
+const clamp=(x,a,b)=>Math.min(Math.max(x,a),b),nowS=()=>performance.now()/1000;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const clock=d=>d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+// message over the picture: while starting (spinner), or when there is no picture; no title: hidden
+function welcome(title,text,spin=true,retry=false){$("welcome").hidden=!title;$("wTitle").textContent=title||"";$("wText").textContent=text||"";$("spin").hidden=!spin;$("retry").hidden=!retry}
+
+const ENGINE_PORT=8101;                       // the board's camera engine: WebSocket, same address
+// the camera's modes offered under the picture (the C920e gives all of them, 30 FPS at most); the choice is remembered
+const SIZES=[[1920,1080],[1600,896],[1280,720],[1024,576],[640,360]],RATES=[30,24,20,15,10,5];
+const WANT={width:1280,height:720,fps:30};
+try{const m=JSON.parse(localStorage.mode||"{}");if(SIZES.some(z=>z[0]===m.width&&z[1]===m.height)&&RATES.includes(m.fps))Object.assign(WANT,m)}catch{}
+// pictures the board sends for the display. 0: the camera's own JPEG, sharper and 20 to 95 ms sooner (nothing to encode again).
+// 1080p: re-encoded 960 wide, because sending the camera's own (380 kB each) damaged more of the camera's USB packets
+// (6 x 32 s each way: 155 against 109; 720p: 141 against 148; 896p, 2 x 32 s: 12 against 22)
+const view=()=>WANT.height>=1080?960:0;
+const TE=new TextEncoder(),TD=new TextDecoder();
+function packet(obj){const j=TE.encode(JSON.stringify(obj)),h=new DataView(new ArrayBuffer(8));h.setUint32(0,j.length,true);h.setUint32(4,0,true);return new Blob([h,j])}
+
+// ------------------------------------------------------------------ one run: the board's camera -> analysis on the board -> pictures with their results
+let R=null,retryTimer=0,runs=0;
+const seen=new Map(),thumbs=new Map();let dirty=false;
+function blank(){if(shown){shown.b.close();shown=null}shownO=[];cx.fillStyle="#000";cx.fillRect(0,0,cv.width,cv.height)}
+function button(run){$("go").textContent=run?"Stop":"Start";$("go").classList.toggle("primary",!run)}
+function fail(title,text,again){stop(false);blank();welcome(title,text+(again?" Trying again…":""),false,true);if(again)retryTimer=setTimeout(start,4000)}
+function stop(byUser=true){clearTimeout(retryTimer);const r=R;R=null;
+ if(r){r.alive=false;try{r.ws&&r.ws.close()}catch{}for(const f of r.buf)f.b.close()}
+ button(false);$("live").hidden=true;cv.dataset.on="";
+ if(byUser){blank();welcome("Camera stopped","Click Start to show the live camera again.",false)}}
+$("go").onclick=()=>R?stop():start();$("retry").onclick=()=>start();
+
+// starting again with a picture on screen (new mode): the last picture stays, dimmed, until the camera is back
+const modeText=()=>`${WANT.width} × ${WANT.height} at ${WANT.fps} FPS`;
+function start(){stop(false);
+ const me=R={alive:true,n:++runs,buf:[],off:Infinity,offWin:Infinity,offT:0,D:.15,lats:[],resT:[],m:{},ae:{},meterT:0,light:0};
+ button(true);if(shown)welcome("Changing the camera mode…",modeText());else welcome("Starting the camera…","The camera is plugged into the board: the board reads it and analyses the pictures.");
+ const ws=me.ws=new WebSocket(`ws://${location.hostname}:${ENGINE_PORT}/`);ws.binaryType="arraybuffer";
+ ws.onopen=()=>ws.send(packet({start:1,w:WANT.width,h:WANT.height,fps:WANT.fps,view:view()}));
+ ws.onmessage=e=>{if(R!==me)return;const dv=new DataView(e.data),n=dv.getUint32(0,true),bl=dv.getUint32(4,true);
+  handle(me,JSON.parse(TD.decode(new Uint8Array(e.data,8,n))),bl?new Blob([new Uint8Array(e.data,8+n,bl)],{type:"image/jpeg"}):null)};
+ ws.onclose=()=>{if(R===me)fail("Connection to the board lost","Check the USB data cable.",true)}}
+
+function handle(me,m,jpeg){
+ if(m.ready){const r=m.ready;me.ready=true;me.fps=r.fps||WANT.fps;me.P=1/me.fps;me.maxE=r.maxe||312.5;
+  $("camName").textContent=" · "+(r.name||"Camera");
+  const cf=r.camfps||me.fps;$("mCam").parentNode.title=`The camera gives ${r.w} × ${r.h} at ${Math.round(cf)} FPS${cf>me.fps+.5?`, one picture in ${Math.round(cf/me.fps)} is used`:""}`;return}
+ // the camera's own automatic ran for 1.5 s: its level is the start, wherever the camera is; then the page decides
+ if(m.auto){me.light=clamp(m.auto.e*(1+m.auto.g/26),5,me.maxE*10.8);expose(me);if(me.off!==Infinity)me.ae.after=nowS()-me.off+.15;return}
+ if(m.end){if(m.stopped&&!m.error)fail("Shown in another window","Only one page at a time can use the board.");
+  else{const e=m.error||"";fail(/^No camera/.test(e)?"Camera not found":/unplugged/.test(e)?"Camera unplugged":"The board stopped the analysis",
+   e?e+(/[.!]$/.test(e)?"":"."):"",true)}return}
+ if(m.thumb!==undefined){const src="data:image/jpeg;base64,"+m.img,k=me.n+":"+m.thumb,e=seen.get(k);if(e){e.img=src;dirty=true}else thumbs.set(k,src);return}
+ if(m.id===undefined||!jpeg)return;
+ // t: when the board's camera took the picture (board clock). off: the smallest (arrival - t) seen, renewed every 5 s;
+ // a picture is shown D after that, D just long enough for most pictures to have arrived
+ const a=nowS(),t=m.t;
+ if(a-t<me.offWin)me.offWin=a-t;if(a-me.offT>5||me.off===Infinity){me.off=Math.min(me.offWin,me.off===Infinity?me.offWin:me.off+.002);me.offWin=Infinity;me.offT=a}
+ const lat=a-me.off-t;me.lats.push(lat);if(me.lats.length>90)me.lats.shift();
+ const s=[...me.lats].sort((x,y)=>x-y),want=clamp(s[Math.floor(s.length*.8)]+.04,.05,1.5),step=(want-me.D)*(want>me.D?.2:.05);
+ me.D+=me.lats.length<30||step>.1?step:clamp(step,-.001,.003);
+ // display time d: the camera's times are irregular, so they are smoothed; a gap is spread over the next pictures
+ let d=t;if(me.dT!==undefined&&Math.abs(t-me.dT-me.P)<.25){d=me.dT+me.P;const e=t-d;d+=.1*e;me.P=clamp(me.P+.01*e,.02,.4)}me.dT=d;
+ for(const o of m.o)o.i=me.n+":"+o.i;   // the board numbers the signs from 0 in every run
+ me.m=m.m;me.resT.push(performance.now());
+ createImageBitmap(jpeg).then(b=>{if(R!==me){b.close();return}
+  const f={t,d,b,o:m.o};let i=me.buf.length;while(i>0&&me.buf[i-1].d>d)i--;me.buf.splice(i,0,f);while(me.buf.length>50)me.buf.shift().b.close();
+  meter(me,b,m.o,t)}).catch(()=>{})}
+
+// ------------------------------------------------------------------ light: the page decides the exposure, the board sets it on its camera
+// Exposure times are 0.1 ms units, halved from step to step (the C920's own steps); gain 0..255 is about x1 to x10. The longest
+// exposure (maxe, from the board) never lasts longer than a picture: 312.5 above 15 FPS, else 625.
+function expose(me){const L=me.light;let e=me.maxE;while(e/2>=3&&L<e)e/=2;   // the longest exposure that fits, then gain: gain changes smoothly, the exposure only by halves
+ const k=clamp(L/e,1,10.8);if(me.ws.readyState===1)me.ws.send(packet({expose:{e:Math.round(e),g:Math.round((k-1)*26)}}))}
+const mc=Object.assign(document.createElement("canvas"),{width:48,height:48}),mg=mc.getContext("2d",{willReadFrequently:true});
+// The brightness is set once, then locked: a picture that keeps changing is hard to watch. When the scene stays much too
+// dark or too bright for 0.6 s (a little: 1.5 s), or a sign stays burnt out for 0.6 s, the page computes the light needed
+// and jumps there in one step (at most x4 or /4), measures the first pictures taken with it, corrects (3 jumps at most),
+// then locks for at least 3 s. Before: 2 s (a little: 6 s) of a smoothed measure, then steps of 7 %: about
+// 5 s for a room twice as dark. a: state; m: {mean, burnt (part), rest: mean of what is not burnt out (a bright window
+// must not darken the room), sign: burnt part of the sign in view, or null}; returns the factor for the light.
+const AIM=100;                                                     // brightness aimed at (mean of what is not burnt out, 0..255)
+const need=rest=>clamp((AIM/Math.max(rest,8))**2,.25,4);           // the pictures are gamma-encoded: x2 brighter needs about x4 light
+const down=m=>m.burnt>.12?Math.min(.5,need(m.rest)):Math.min(1,need(m.rest));   // burnt out: its real brightness is unknown, halve
+function lightStep(a,m,now){
+ // aim 100; the pictures are gamma-encoded, so a room twice as dark only takes them from 100 to about 73
+ const signBad=m.sign!==null&&m.sign>.3,up=now>(a.noUp||0)&&m.burnt<.04,dark=up&&m.rest<55,dim=up&&m.rest<76,
+  bright=(m.burnt>.2||m.mean>165)&&m.rest>85,light=(m.burnt>.1||m.mean>132)&&m.rest>100;
+ const jump=f=>{a.jumps++;a.moved*=f;return f},done=()=>{a.fix="";a.why="";a.lock=now+3000;return 1};
+ if(a.fix){                                                        // after a jump: the first pictures taken with it decide
+  if(a.jumps>=3)return done();
+  if(a.fix==="sign")return m.sign!==null&&m.sign>.12&&a.moved>.45?jump(Math.max(.6,.45/a.moved)):done();
+  if(m.rest<75&&m.burnt<.06&&(a.fix==="up"||m.rest<60))return jump(Math.max(1,need(m.rest)));              // still dark, or too far down
+  if((m.burnt>.12||m.mean>145)&&m.rest>85&&(a.fix==="down"||m.burnt>.25||m.rest>140))return jump(down(m));  // still bright, or too far up
+  return done()}
+ if(a.first===undefined){a.first=now;a.jumps=0;a.moved=1;          // start, from the camera's own level: straight to a good one
+  if((m.burnt>.1||m.mean>135)&&m.rest>85){a.fix="down";return jump(down(m))}
+  if(m.rest<80&&m.burnt<.06){a.fix="up";return jump(Math.max(1,need(m.rest)))}
+  return done()}
+ const why=signBad?"sign":dark||dim?"dark":bright||light?"bright":"";
+ if(!why||now<a.lock){a.why="";return 1}
+ if(a.why!==why){a.why=why;a.since=now}
+ if(now-a.since<(why==="sign"||dark||bright?600:1500))return 1;   // 3 measurements in a row (a little: 5)
+ a.jumps=0;a.moved=1;
+ if(why==="sign"){a.fix="sign";a.noUp=now+20000;return jump(.6)}  // a burnt-out sign: darker, and not brighter again for 20 s
+ if(why==="dark"){a.fix="up";return jump(Math.max(1.15,need(m.rest)))}
+ a.fix="down";return jump(Math.min(.87,down(m)))}
+// measured on the pictures the board sends, at most every 0.35 s; after a change, only on the pictures the camera took
+// with it (t: capture time, board clock; off: the smallest delay from the board to the page)
+function meter(me,b,objs,t){const now=performance.now();if(!me.light||now-me.meterT<350||t<(me.ae.after||0))return;me.meterT=now;
+ try{const stat=()=>{const p=mg.getImageData(0,0,48,48).data;let sum=0,hot=0,rest=0;for(let i=0;i<p.length;i+=4){const y=.3*p[i]+.59*p[i+1]+.11*p[i+2];sum+=y;if(y>248)hot++;else rest+=y}return[sum/2304,hot/2304,rest/Math.max(1,2304-hot)]};
+  mg.drawImage(b,0,0,48,48);const[mean,burnt,rest]=stat();let sign=null;
+  const o=objs.length?objs.reduce((a,c)=>(c.b[2]-c.b[0])*(c.b[3]-c.b[1])>(a.b[2]-a.b[0])*(a.b[3]-a.b[1])?c:a):null;
+  if(o){mg.drawImage(b,o.b[0]*b.width,o.b[1]*b.height,Math.max(2,(o.b[2]-o.b[0])*b.width),Math.max(2,(o.b[3]-o.b[1])*b.height),0,0,48,48);sign=stat()[1]}
+  const want=clamp(me.light*lightStep(me.ae,{mean,burnt,rest,sign},now),5,me.maxE*10.8);
+  if(want!==me.light){me.light=want;expose(me);me.ae.after=nowS()-me.off+.15}}   // the camera uses it from its next picture or so
+ catch{}}
+
+// ------------------------------------------------------------------ display: the pictures at the camera's pace, a fixed delay behind, with their boxes
+let shown=null,shownO=[];
+// boxes and names over a W x H picture; u: size of a screen pixel. Each name takes the first free place around its box.
+function drawBoxes(c,objs,u,W,H){const fs=14*u,th=24*u,gap=3*u,used=[];c.font=`600 ${fs}px "Segoe UI",system-ui,sans-serif`;c.textBaseline="middle";c.lineJoin="round";
+ const B=objs.map(o=>({o,x:o.b[0]*W,y:o.b[1]*H,w:(o.b[2]-o.b[0])*W,h:(o.b[3]-o.b[1])*H}));
+ for(const b of B){for(const[s,w]of[["#000000a0",5*u],[boxColour(b.o.c),2.5*u]]){c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,3*u);c.stroke()}}
+ const hit=(p,q)=>p.x<q.x+q.w&&q.x<p.x+p.w&&p.y<q.y+q.h&&q.y<p.y+p.h;
+ for(const b of B){const t=name(b.o.c)+(b.o.c<0?"":` ${Math.round(b.o.p*100)}%`),tw=c.measureText(t).width+14*u,x=clamp(b.x-u,0,Math.max(0,W-tw));
+  const P=[[x,b.y-th-gap],[x,b.y+b.h+gap],[b.x+b.w+gap,b.y],[b.x-tw-gap,b.y]].map(([x,y])=>({x,y,w:tw,h:th})),inside=p=>p.x>=0&&p.y>=0&&p.x+p.w<=W&&p.y+p.h<=H;
+  const p=P.find(p=>inside(p)&&!used.some(q=>hit(p,q))&&!B.some(q=>q!==b&&hit(p,q)))||P.find(inside)||{...P[0],y:clamp(P[0].y,0,H-th)};used.push(p);
+  c.fillStyle=boxColour(b.o.c);c.beginPath();c.roundRect(p.x,p.y,p.w,p.h,5*u);c.fill();c.fillStyle="#000";c.fillText(t,p.x+7*u,p.y+th/2+.5*u)}}
+// the canvas has the screen's own pixels, so names and boxes stay sharp at every camera resolution
+function paint(){const d=devicePixelRatio||1,W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ if(!shown)return;const b=shown.b,k=Math.min(W/b.width,H/b.height),w=b.width*k,h=b.height*k,x=(W-w)/2,y=(H-h)/2;
+ if(x>.5||y>.5){cx.fillStyle="#000";cx.fillRect(0,0,W,H)}
+ cx.drawImage(b,x,y,w,h);cx.save();cx.translate(x,y);drawBoxes(cx,shownO,d,w,h);cx.restore()}
+function tick(){requestAnimationFrame(tick);const r=R;if(!r||!r.ready||r.off===Infinity)return;
+ const target=nowS()-r.off-r.D;let k=-1;for(let i=0;i<r.buf.length&&r.buf[i].d<=target;i++)k=i;if(k<0)return;
+ const f=r.buf[k];for(let i=0;i<k;i++)r.buf[i].b.close();r.buf.splice(0,k+1);
+ if(shown)shown.b.close();shown=f;shownO=f.o;paint();
+ if(f.o.length)signs(f.o);
+ if(!cv.dataset.on){cv.dataset.on="1";welcome();$("live").hidden=false}}
+requestAnimationFrame(tick);addEventListener("resize",paint);
+
+// ------------------------------------------------------------------ signs seen: one row per sign, newest first
+function signs(objs){const now=Date.now();for(const o of objs){let e=seen.get(o.i);
+  if(!e){e={c:o.c,first:now,img:thumbs.get(o.i)||null};seen.set(o.i,e);thumbs.delete(o.i)}
+  e.c=o.c;e.last=now;dirty=true}}
+const rows=new Map();
+const setText=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+function drawLog(){dirty=false;const now=Date.now(),l=$("log");
+ while(seen.size>200)seen.delete(seen.keys().next().value);
+ for(const[k,w]of rows)if(!seen.has(k)){w.d.remove();rows.delete(k)}
+ for(const[k,e]of seen){let w=rows.get(k);
+  if(!w){const d=el("li","sign"),th=el("span","thumb"),t=el("span","t"),b=el("b"),s=el("small");t.append(b,s);d.append(th,t);l.prepend(d);w={d,th,b,s,img:null};rows.set(k,w)}
+  const on=now-e.last<1000,sec=Math.round((e.last-e.first)/1000);
+  w.d.classList.toggle("now",on);w.d.style.setProperty("--c",colour(e.c));if(w.img!==e.img){w.img=e.img;w.th.style.backgroundImage=`url("${e.img}")`}
+  setText(w.b,name(e.c));setText(w.s,on?"In view now":clock(new Date(e.first))+(sec>0?`, seen for ${sec} s`:""))}
+ setText($("count"),seen.size?String(seen.size):"");$("empty").hidden=seen.size>0;l.hidden=$("clear").hidden=!seen.size}
+// a sign still in view comes back in the list at once: keep its picture, the board does not send it again
+$("clear").onclick=()=>{thumbs.clear();for(const[k,e]of seen)if(e.img&&Date.now()-e.last<3000)thumbs.set(k,e.img);seen.clear();drawLog()};
+
+// ------------------------------------------------------------------ measurements: the camera's rate (from the board), the pictures analysed and shown
+const rate=a=>{const n=performance.now();while(a.length&&a[0]<n-2000)a.shift();return a.length>2?a.length/2:0};
+setInterval(()=>{const r=R,on=!!cv.dataset.on&&r;if(seen.size)dirty=true;if(dirty)drawLog();
+ const val=(i,v,unit)=>{const t=v?`${v}<small>${unit}</small>`:"–";if($(i).dataset.v!==t)$(i).innerHTML=$(i).dataset.v=t};
+ val("mCam",on?Math.round(r.m.camera||0):0,"FPS");val("mRate",on?Math.round(rate(r.resT)):0,"FPS")},500);
+
+// ------------------------------------------------------------------ camera mode, status, controls
+function choices(id,list,current){for(const[value,text,title]of list){const l=el("label"),i=el("input");i.type="radio";i.name=id;i.value=value;i.checked=value===current;l.title=title;l.append(i,el("span","",text));$(id).append(l)}
+ $(id).onchange=changeMode}
+let modeTimer=0;   // moving through the choices with the arrow keys restarts the camera once, on the last one
+function changeMode(){const v=i=>document.querySelector(`input[name=${i}]:checked`).value,[w,h]=v("size").split("x").map(Number);
+ Object.assign(WANT,{width:w,height:h,fps:+v("fps")});localStorage.mode=JSON.stringify(WANT);clearTimeout(modeTimer);modeTimer=setTimeout(()=>{if(R)start()},250)}
+choices("size",[...SIZES].reverse().map(([w,h])=>[w+"x"+h,h+"p",`${w} × ${h}`]),WANT.width+"x"+WANT.height);
+choices("fps",[...RATES].reverse().map(f=>[String(f),String(f),f+" pictures per second"]),String(WANT.fps));
+async function status(){const s=$("status");try{const j=await(await fetch("/status",{cache:"no-store"})).json();
+ s.className="status "+(j.engine?"on":"off");s.lastChild.textContent=j.engine?"Board ready":"Board engine not running"}
+ catch{s.className="status off";s.lastChild.textContent="Board not reachable"}}
+status();setInterval(status,5000);
+$("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():$("player").requestFullscreen();
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;$("fs").title=(on?"Leave full screen":"Full screen")+" (F)";$("fs").setAttribute("aria-label",on?"Leave full screen":"Full screen");wake();paint()});
+let idleTimer=0;function wake(){$("player").classList.remove("idle");clearTimeout(idleTimer);idleTimer=setTimeout(()=>$("player").classList.add("idle"),2500)}   // full screen: the controls hide when the mouse rests
+$("player").addEventListener("pointermove",wake);$("player").addEventListener("keydown",wake);$("stage").ondblclick=()=>$("fs").click();
+$("shot").onclick=()=>{if(!shown)return;const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");const c=document.createElement("canvas");c.width=shown.b.width;c.height=shown.b.height;const g=c.getContext("2d");
+ g.drawImage(shown.b,0,0);drawBoxes(g,shownO,Math.max(1,c.width/1280),c.width,c.height);
+ c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="traffic_signs_"+clock(new Date()).replace(/\D/g,"")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k={f:()=>$("fs").click(),s:()=>$("shot").click()}[e.key.toLowerCase()];if(k){e.preventDefault();k()}});
+start();
+</script></body></html>

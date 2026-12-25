@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.xmodel binary
+*.pt binary
+*.npz binary
+*.dtbo binary
+*.png binary
+*.jpg binary

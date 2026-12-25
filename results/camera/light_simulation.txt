@@ -1,0 +1,34 @@
+Simulated reaction of the page's light control (node tests/light_simulation.js). The page's own code, a model camera.
+
+light for a good picture at scene level 1: 1141 (rest 100)
+
+steady room (must not move)                  jumps: none
+                                             end: rest 100, mean 100, burnt 0.0 %
+start: camera level 2x too bright            jumps: 0.35s x0.53
+                                             end: rest 103, mean 103, burnt 0.0 %, settled 0.8 s after the start
+start: camera level 3x too dark              jumps: 0.35s x2.71
+                                             end: rest 96, mean 96, burnt 0.0 %, settled 0.8 s after the start
+room 1.6x darker at 5 s                      jumps: none
+                                             end: rest 81, mean 81, burnt 0.0 %
+room 2x darker at 5 s                        jumps: 7.35s x1.88
+                                             end: rest 97, mean 97, burnt 0.0 %, settled 2.8 s after the change
+room 2.5x darker at 5 s                      jumps: 7.35s x2.30
+                                             end: rest 96, mean 96, burnt 0.0 %, settled 2.8 s after the change
+room 4x darker at 5 s                        jumps: 6.30s x3.53
+                                             end: rest 87, mean 87, burnt 0.0 %, settled 1.7 s after the change
+room 10x darker (lights off) at 5 s          jumps: 6.30s x4.00
+                                             end: rest 57, mean 57, burnt 0.0 %, settled 1.7 s after the change
+room 2x brighter at 5 s                      jumps: 7.35s x0.53
+                                             end: rest 103, mean 103, burnt 0.0 %, settled 2.8 s after the change
+room 3x brighter at 5 s                      jumps: 7.35s x0.43
+                                             end: rest 112, mean 112, burnt 0.0 %, settled 2.8 s after the change
+room 10x brighter (lights on) at 5 s         jumps: 6.30s x0.36, 7.00s x0.42
+                                             end: rest 121, mean 121, burnt 0.0 %, settled 2.4 s after the change
+hand covers the camera 0.5 s at 5 s          jumps: none
+                                             end: rest 100, mean 100, burnt 0.0 %
+person in dark clothes passes 1 s            jumps: none
+                                             end: rest 100, mean 100, burnt 0.0 %
+bright window 15 % of the picture            jumps: none
+                                             end: rest 105, mean 117, burnt 8.1 %
+window appears (15 %) at 5 s                 jumps: none
+                                             end: rest 105, mean 117, burnt 8.1 %

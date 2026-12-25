@@ -1,0 +1,14 @@
+{
+ "lookahead_s": 0.8,
+ "memory_s": 1.5,
+ "min_hits": 3,
+ "unknown_hits": 6,
+ "unknown_s": 0.5,
+ "min_density": 0.3,
+ "unknown_density": 0.75,
+ "min_votes": 1.2,
+ "min_share": 0.6,
+ "switch": 1.5,
+ "half_life_s": 0.8,
+ "box_s": 0.12
+}

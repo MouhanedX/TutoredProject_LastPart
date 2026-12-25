@@ -1,0 +1,27 @@
+Board freeze measurements (2026-12-05): `tsr video` (the whole 720p30 test clip, every frame, as fast as possible),
+web app stopped.
+"probe": a thread on an idle core that sleeps 1 ms in a loop and records every stop longer than 20 ms.
+"DPU max": longest detector run seen. "keeper": board/src/keeper.hpp (light background memory reads).
+
+Keeper off. All cores stop together, also a thread spinning without sleeping on core 3 (a real stall, not a late wake-up):
+core 3 spinning: gaps >20 ms: 24, >100 ms: 18, longest 252.3 ms
+core 0 sleeping probe: stops >20 ms: 24, >100 ms: 18, >250 ms: 2, longest 255 ms
+core 1 sleeping probe: stops >20 ms: 24, >100 ms: 18, >250 ms: 2, longest 256 ms
+core 2 sleeping probe: stops >20 ms: 24, >100 ms: 18, >250 ms: 2, longest 255 ms
+analysis 32.4 FPS, DPU max 383 ms
+
+Conditions, one at a time (two runs each):
+keeper on (as now)                  32.4 FPS | DPU mean  27.6 max    381 | latency max  1549 ms | probe: stops >20 ms: 6, >100 ms: 5, >250 ms: 1, longest 252 ms
+keeper off                          32.8 FPS | DPU mean  29.9 max    668 | latency max   864 ms | probe: stops >20 ms: 30, >100 ms: 20, >250 ms: 4, longest 256 ms
+keeper on (as now)                  35.8 FPS | DPU mean  26.9 max    269 | latency max   398 ms | probe: stops >20 ms: 9, >100 ms: 6, >250 ms: 0, longest 246 ms
+keeper off                          35.9 FPS | DPU mean  27.2 max    280 | latency max   404 ms | probe: stops >20 ms: 15, >100 ms: 12, >250 ms: 1, longest 257 ms
+keeper off, Wi-Fi off               32.1 FPS | DPU mean  30.5 max    776 | latency max  1558 ms | probe: stops >20 ms: 31, >100 ms: 22, >250 ms: 1, longest 254 ms
+keeper off, Wi-Fi off               35.2 FPS | DPU mean  27.7 max    472 | latency max   746 ms | probe: stops >20 ms: 25, >100 ms: 9, >250 ms: 1, longest 253 ms
+keeper off, huge pages off          33.7 FPS | DPU mean  28.9 max    274 | latency max   440 ms | probe: stops >20 ms: 26, >100 ms: 16, >250 ms: 1, longest 251 ms
+keeper off, huge pages off          31.8 FPS | DPU mean  30.8 max    900 | latency max  1155 ms | probe: stops >20 ms: 34, >100 ms: 26, >250 ms: 2, longest 253 ms
+keeper off, CPU sleep states off    35.5 FPS | DPU mean  27.5 max    666 | latency max   752 ms | probe: stops >20 ms: 19, >100 ms: 10, >250 ms: 3, longest 255 ms
+keeper off, CPU sleep states off    32.6 FPS | DPU mean  30.0 max    730 | latency max  1162 ms | probe: stops >20 ms: 30, >100 ms: 23, >250 ms: 2, longest 255 ms
+
+No stops when the board is idle or only decoding video. Stops end on a 256 ms grid.
+XRT finds the end of each DPU run by polling (kernel thread kds_poll, about 35 % of one core): the overlay has no DPU
+interrupt wired. Also tried without effect: zocl kds_interval, zocl enable_xgq_ert=0.
