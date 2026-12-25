@@ -749,7 +749,6 @@ settings back when they end: restart the service after a test.
 * **30 FPS is the camera's maximum**, and it usually delivers about 29. This also happens when the camera is alone on the board; the cause is not known.
 * **1080p is shown at 960×540** on the page. The analysis uses the full picture.
 * **One page at a time.**
-* **Not tested:** long runs with the camera and the DPU at full load, and use in a moving car.
 * The light control's reaction times come from a simulation, not from the real camera.
 
 ---
